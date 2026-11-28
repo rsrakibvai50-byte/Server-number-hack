@@ -1,234 +1,683 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DX WIN - PRO PANEL</title>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
-<style>
-  *{margin:0;padding:0;box-sizing:border-box;font-family:'Orbitron',sans-serif;user-select:none;letter-spacing:0.5px}
-  body{overflow:hidden;background:#000}
-  iframe{position:fixed;width:100%;height:100%;border:none;background:#000;z-index:1}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARCHER AI — Full Code & Voice Assistant</title>
+  <style>
+    :root {
+      --bg: #060a12;
+      --panel: #0d1526;
+      --panel-2: #131e36;
+      --border: #1e2d4a;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --danger: #f43f5e;
+      --success: #10b981;
+    }
 
-  /* Floating Toggle Button */
-  #floatingToggle{
-    position:fixed;top:15px;right:15px;width:40px;height:40px;border-radius:50%;
-    background:linear-gradient(135deg,#d4af37,#aa8c2c);
-    border:1.5px solid #fff;cursor:pointer;z-index:10000;touch-action:none;
-    display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(212,175,55,0.8);
-  }
-  #floatingToggle span{font-size:10px;font-weight:900;color:#121212}
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
 
-  /* Main Panel */
-  #panel{
-    position:fixed;right:15px;bottom:15px;width:160px;padding:6px;
-    background:rgba(18, 18, 18, 0.95);backdrop-filter:blur(10px);
-    border-radius:12px;border:1.5px solid #d4af37;
-    box-shadow:0 10px 25px rgba(0,0,0,0.9);
-    z-index:9999;touch-action:none;transition:opacity 0.3s ease, transform 0.3s ease;
-  }
-  #panel.hidden{opacity:0;pointer-events:none;transform:scale(0.6) translateY(10px)}
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: rgba(13, 21, 38, 0.95);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
 
-  /* Draggable Header */
-  .panel-header{
-    display:flex;justify-content:space-between;align-items:center;
-    padding-bottom:3px;margin-bottom:4px;border-bottom:1px solid rgba(212,175,55,0.3);
-    cursor:grab;
-  }
-  .panel-header:active{cursor:grabbing}
-  .panel-title{font-size:9px;font-weight:900;color:#d4af37}
-  .hide-btn{background:none;border:none;color:#ff4b2b;font-size:10px;font-weight:900;cursor:pointer}
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: 1px; font-size: 15px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--success); box-shadow: 0 0 10px var(--success); }
 
-  /* Password Lock Screen */
-  #signalLock{
-    position:absolute;inset:0;background:rgba(18,18,18,0.98);z-index:100;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;border-radius:12px;
-  }
-  .lock-title{font-size:8px;color:#d4af37;font-weight:900;margin-bottom:6px;text-align:center}
-  .lock-input{
-    width:100%;height:22px;background:#121212;border:1px solid #d4af37;border-radius:4px;
-    color:#d4af37;font-size:8px;text-align:center;outline:none;margin-bottom:6px;font-weight:900;
-  }
-  .lock-btn{
-    width:100%;height:20px;background:linear-gradient(135deg,#d4af37,#aa8c2c);border:none;
-    border-radius:4px;color:#121212;font-size:8px;font-weight:900;cursor:pointer;
-  }
+    .btn-sm {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
 
-  /* Market Mode Switcher (1 Min & 30 Sec) */
-  .market-switch{display:flex;gap:3px;margin-bottom:4px}
-  .market-btn{
-    flex:1;height:20px;background:rgba(212,175,55,0.1);border:1px solid rgba(212,175,55,0.3);
-    border-radius:4px;color:#888;font-size:7px;font-weight:900;cursor:pointer;transition:0.2s;
-  }
-  .market-btn.active{background:linear-gradient(135deg,#d4af37,#aa8c2c);color:#121212}
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px;
+      gap: 12px;
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+    }
 
-  /* Timer & Input Box */
-  .core-screen{background:#121212;border:1px solid rgba(212,175,55,0.3);border-radius:6px;padding:4px;margin-bottom:4px}
-  .core-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
-  .core-label{font-size:6px;color:#d4af37;font-weight:800}
-  .core-timer{font-size:11px;color:#fff;font-weight:900}
-  .period-input{
-    width:65px;height:16px;background:#1a1a1a;border:1px solid #d4af37;
-    border-radius:3px;color:#d4af37;font-size:8px;font-weight:900;text-align:center;outline:none;
-  }
+    /* Compact Animated Orb */
+    .orb-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 14px;
+    }
+    .orb {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #7dd3fc, #0284c7, #0f172a);
+      box-shadow: 0 0 20px var(--accent-glow);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .orb.listening {
+      animation: pulse 1.1s infinite ease-in-out;
+      background: radial-gradient(circle at 30% 30%, #fda4af, #e11d48, #0f172a);
+      box-shadow: 0 0 25px rgba(244, 63, 94, 0.7);
+    }
+    .orb.speaking {
+      animation: speak 0.55s infinite alternate ease-in-out;
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.9);
+    }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+    @keyframes speak { 0% { transform: scale(0.95); } 100% { transform: scale(1.08); } }
 
-  /* Signal Stack */
-  .signal-stack{display:flex;flex-direction:column;gap:3px}
-  .quantum-badge{
-    height:20px;border-radius:4px;display:flex;align-items:center;justify-content:center;
-    font-size:8px;font-weight:900;color:#fff;border:1px solid rgba(255,255,255,0.2);
-  }
-  .bg-big{background:linear-gradient(135deg,#ff416c,#ff4b2b)}
-  .bg-small{background:linear-gradient(135deg,#17ead9,#6078ea);color:#000}
-  .c-red{background:linear-gradient(135deg,#eb3349,#f45c43)}
-  .c-green{background:linear-gradient(135deg,#11998e,#38ef7d);color:#000}
-</style>
+    .status-wrap { flex: 1; }
+    .status-title { font-size: 13px; font-weight: 600; color: var(--accent); }
+    .status-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Quick Prompt Chips */
+    .chips {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .chip {
+      white-space: nowrap;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Chat Box */
+    .chat-box {
+      width: 100%;
+      flex: 1;
+      min-height: 300px;
+      max-height: 55vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg {
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.55;
+      max-width: 92%;
+      word-break: break-word;
+    }
+    .msg.user { background: #1e293b; align-self: flex-end; color: #f8fafc; }
+    .msg.ai { background: rgba(56, 189, 248, 0.09); border: 1px solid rgba(56, 189, 248, 0.25); align-self: flex-start; width: 100%; }
+    .msg.error { background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.45); color: #fecdd3; align-self: flex-start; }
+
+    /* Code Block Styling */
+    .code-card {
+      margin: 10px 0;
+      background: #04070d;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      background: #0f172a;
+      border-bottom: 1px solid #1e293b;
+      font-size: 11px;
+      color: var(--accent);
+    }
+    .code-actions { display: flex; gap: 6px; }
+    .code-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: none;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .code-btn:hover { background: var(--accent); color: #060a12; }
+    pre {
+      padding: 10px;
+      overflow-x: auto;
+      font-family: 'Courier New', monospace;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #e2e8f0;
+      white-space: pre;
+    }
+
+    /* Controls */
+    .controls {
+      width: 100%;
+      display: flex;
+      gap: 8px;
+    }
+    input[type="text"], input[type="password"], textarea {
+      flex: 1;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 10px;
+      outline: none;
+      font-size: 14px;
+    }
+    input:focus, textarea:focus { border-color: var(--accent); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #060a12;
+      font-weight: 700;
+      border: none;
+      padding: 0 16px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .btn-mic {
+      background: var(--panel);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 0 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 17px;
+    }
+
+    /* Panels */
+    .tab-panel {
+      display: none;
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tab-panel.active { display: flex; }
+    .task-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: #080d1a;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .hint { font-size: 11px; color: var(--muted); }
+  </style>
 </head>
 <body>
 
-  <!-- Game Background -->
-  <iframe src="https://dkwin15.com/#/register?invitationCode=72484143274"></iframe>
-
-  <!-- Floating Toggle Button -->
-  <div id="floatingToggle" onclick="togglePanel()">
-    <span id="toggleText">DX</span>
-  </div>
-
-  <!-- Draggable Panel -->
-  <div id="panel">
-    <!-- Password Lock Screen -->
-    <div id="signalLock">
-      <div class="lock-title">ENTER PASSWORD</div>
-      <input type="password" id="passInput" class="lock-input" placeholder="Password">
-      <button class="lock-btn" onclick="checkPassword()">UNLOCK</button>
+  <header>
+    <div class="brand"><span class="dot"></span> ARCHER AI <span style="font-size:11px; color:var(--accent);">CODE PRO</span></div>
+    <div style="display:flex; gap:6px;">
+      <button class="btn-sm" onclick="clearChat()">Clear</button>
+      <button class="btn-sm" onclick="togglePanel('tasksPanel')">Memory</button>
+      <button class="btn-sm" onclick="togglePanel('settingsPanel')">Soul & API</button>
     </div>
+  </header>
 
-    <div class="panel-header" id="panelHeader">
-      <div class="panel-title">DX PANEL</div>
-      <button class="hide-btn" onclick="togglePanel()">✕</button>
-    </div>
-
-    <!-- Market Switch Button -->
-    <div class="market-switch">
-      <button class="market-btn active" id="btn1Min" onclick="switchMarket('1min')">1 MIN</button>
-      <button class="market-btn" id="btn30Sec" onclick="switchMarket('30sec')">30 SEC</button>
-    </div>
-
-    <div class="core-screen">
-      <div class="core-row">
-        <span class="core-label">PERIOD</span>
-        <input type="text" id="periodInput" class="period-input" placeholder="Period" maxlength="5">
+  <main>
+    <!-- Orb + Status -->
+    <div class="orb-row">
+      <div id="orb" class="orb"></div>
+      <div class="status-wrap">
+        <div id="status" class="status-title">ARCHER Ready</div>
+        <div id="subStatus" class="status-sub">যেকোনো কোড (HTML, Python, Bot, JS, Termux) বা প্রশ্ন লিখুন</div>
       </div>
-      <div class="core-row" style="margin-top:2px">
-        <span class="core-label">TIME</span>
-        <span class="core-timer" id="timer">00:60</span>
-      </div>
+      <button id="muteBtn" class="btn-sm" onclick="toggleMute()">🔊 Voice: ON</button>
     </div>
 
-    <div class="signal-stack">
-      <div class="quantum-badge" id="resNum">NUM: -</div>
-      <div class="quantum-badge" id="colorSignal">COLOR: -</div>
-      <div class="quantum-badge" id="bigSmall">SIZE: -</div>
+    <!-- Quick Code Prompts -->
+    <div class="chips">
+      <button class="chip" onclick="usePrompt('একটি ডার্ক থিমের সিঙ্গেল-ফাইল HTML/CSS/JS ক্যালকুলেটর অ্যাপের সম্পূর্ণ কোড দাও')">🌐 HTML App</button>
+      <button class="chip" onclick="usePrompt('Python দিয়ে একটি Telegram Bot-এর সম্পূর্ণ কোড দাও যা /start কমান্ডে রিপ্লাই দেবে')">🤖 Telegram Bot</button>
+      <button class="chip" onclick="usePrompt('Termux-এ চালানোর জন্য একটি Python সিস্টেম ইনফো ও নেটওয়ার্ক চেকার স্ক্রিপ্টের কোড দাও')">🐧 Termux Script</button>
+      <button class="chip" onclick="usePrompt('একটি সুন্দর ডার্ক-থিম ফ্লোটিং টাইমার ওভারলে (HTML/CSS/JS) কোড দাও')">⏱️ Floating Overlay</button>
     </div>
-  </div>
+
+    <!-- Settings / Soul Panel -->
+    <div id="settingsPanel" class="tab-panel">
+      <label style="font-size:12px; color:var(--muted);">Gemini API Key (AIzaSy... দিয়ে শুরু)</label>
+      <input type="password" id="apiKey" placeholder="AIzaSy..." autocomplete="off" />
+      <div class="hint">টিপস: Google AI Studio থেকে ফ্রি API Key নিয়ে পেস্ট করুন এবং Chrome ব্রাউজারে চালান।</div>
+
+      <label style="font-size:12px; color:var(--muted);">AI Personality & Coding Brain ("Soul")</label>
+      <textarea id="soulPrompt" rows="4">তুমি ARCHER, একজন দক্ষ ফুল-স্ট্যাক কোডার এবং বন্ধুসুলভ পার্সোনাল AI অ্যাসিস্ট্যান্ট। ব্যবহারকারী যেকোনো ভাষার (HTML, CSS, JS, Python, Bash/Termux, C++, SQL, Telegram Bot ইত্যাদি) কোড চাইলে তুমি পরিষ্কার, সম্পূর্ণ, রান-রেডি কোড ```language ... ``` ব্লকের ভেতর দেবে এবং বাংলায় সংক্ষেপে বুঝিয়ে দেবে।</textarea>
+
+      <button class="btn-primary" style="padding:10px;" onclick="saveSettings()">Save Settings</button>
+    </div>
+
+    <!-- Tasks & Memory Panel -->
+    <div id="tasksPanel" class="tab-panel">
+      <div style="font-size:13px; font-weight:600;">Saved Tasks & Notes</div>
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="newTaskInput" placeholder="নতুন টাস্ক বা নোট লিখুন..." />
+        <button class="btn-primary" onclick="addTask()">Add</button>
+      </div>
+      <div id="taskList" style="display:flex; flex-direction:column; gap:6px;"></div>
+    </div>
+
+    <!-- Chat Transcript -->
+    <div id="chatBox" class="chat-box">
+      <div class="msg ai">হ্যালো! আমি ARCHER Code Pro। উপরে "Soul & API"-তে তোমার Gemini API Key সেভ করে যেকোনো কোড বা প্রশ্ন চাও—আমি সম্পূর্ণ কোড লিখে দেব এবং Copy ও Download বাটনও থাকবে।</div>
+    </div>
+
+    <!-- Input Controls -->
+    <div class="controls">
+      <button id="micBtn" class="btn-mic" onclick="startListening()" title="Voice Input">🎤</button>
+      <input type="text" id="userInput" placeholder="কোন কোড বানাতে চাও লিখো..." onkeypress="if(event.key==='Enter') handleSend()" />
+      <button class="btn-primary" onclick="handleSend()">Send</button>
+    </div>
+  </main>
 
   <script>
-    function checkPassword() {
-      let pass = document.getElementById('passInput').value.trim();
-      if(pass === "1234@") {
-        document.getElementById('signalLock').style.display = 'none';
-      } else {
-        alert("Wrong Password!");
+    const orb = document.getElementById('orb');
+    const statusEl = document.getElementById('status');
+    const subStatusEl = document.getElementById('subStatus');
+    const chatBox = document.getElementById('chatBox');
+    const userInput = document.getElementById('userInput');
+
+    const memoryFallback = {};
+    let isMuted = false;
+
+    function safeGetItem(key) {
+      try { return window.localStorage.getItem(key); }
+      catch (e) { return Object.prototype.hasOwnProperty.call(memoryFallback, key) ? memoryFallback[key] : null; }
+    }
+
+    function safeSetItem(key, val) {
+      memoryFallback[key] = val;
+      try { window.localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    let tasks = [];
+    try {
+      tasks = JSON.parse(safeGetItem('archer_tasks') || '[]');
+      if (!Array.isArray(tasks)) tasks = [];
+    } catch (e) { tasks = []; }
+
+    let chatHistory = [];
+
+    // Load saved settings
+    document.getElementById('apiKey').value = safeGetItem('archer_api_key') || '';
+    const savedSoul = safeGetItem('archer_soul');
+    if (savedSoul) document.getElementById('soulPrompt').value = savedSoul;
+    renderTasks();
+
+    function togglePanel(id) {
+      const panel = document.getElementById(id);
+      const isActive = panel.classList.contains('active');
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      if (!isActive) panel.classList.add('active');
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('muteBtn').textContent = isMuted ? '🔇 Voice: OFF' : '🔊 Voice: ON';
+      if (isMuted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function usePrompt(text) {
+      userInput.value = text;
+      handleSend();
+    }
+
+    function clearChat() {
+      chatHistory = [];
+      chatBox.innerHTML = '<div class="msg ai">চ্যাট পরিষ্কার করা হয়েছে। নতুন কোনো কোড বা প্রশ্ন লিখো!</div>';
+    }
+
+    function saveSettings() {
+      const keyVal = document.getElementById('apiKey').value.trim();
+      const soulVal = document.getElementById('soulPrompt').value.trim();
+
+      safeSetItem('archer_api_key', keyVal);
+      if (soulVal) safeSetItem('archer_soul', soulVal);
+
+      statusEl.textContent = keyVal ? 'API Key & Soul Saved' : 'API Key খালি আছে';
+      appendPlainMessage(
+        keyVal
+          ? 'সেটিংস সেভ হয়েছে! এখন যেকোনো প্রোগ্রামিং ভাষার কোড চাইতে পারো।'
+          : 'সঠিক Gemini API Key বসিয়ে Save Settings দাও।',
+        keyVal ? 'ai' : 'error'
+      );
+      togglePanel('settingsPanel');
+    }
+
+    function addTask(customText) {
+      const input = document.getElementById('newTaskInput');
+      const text = (customText || input.value).trim();
+      if (!text) return;
+      tasks.push(text);
+      safeSetItem('archer_tasks', JSON.stringify(tasks));
+      if (!customText) input.value = '';
+      renderTasks();
+    }
+
+    function removeTask(index) {
+      tasks.splice(index, 1);
+      safeSetItem('archer_tasks', JSON.stringify(tasks));
+      renderTasks();
+    }
+
+    function renderTasks() {
+      const list = document.getElementById('taskList');
+      list.innerHTML = tasks.length
+        ? ''
+        : '<div style="font-size:12px; color:var(--muted);">কোনো টাস্ক সেভ করা নেই।</div>';
+      tasks.forEach((t, i) => {
+        const row = document.createElement('div');
+        row.className = 'task-item';
+        const span = document.createElement('span');
+        span.textContent = `• ${t}`;
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn-sm';
+        delBtn.textContent = '✕';
+        delBtn.onclick = () => removeTask(i);
+        row.appendChild(span);
+        row.appendChild(delBtn);
+        list.appendChild(row);
+      });
+    }
+
+    function appendPlainMessage(text, sender) {
+      const div = document.createElement('div');
+      div.className = `msg ${sender}`;
+      div.textContent = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function getFileExtension(lang) {
+      const map = {
+        html: 'html', css: 'css', javascript: 'js', js: 'js',
+        python: 'py', py: 'py', bash: 'sh', sh: 'sh',
+        json: 'json', sql: 'sql', cpp: 'cpp', c: 'c', java: 'java', php: 'php'
+      };
+      return map[(lang || '').toLowerCase()] || 'txt';
+    }
+
+    function downloadCode(code, lang) {
+      const ext = getFileExtension(lang);
+      const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `archer_code_${Date.now()}.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Render AI message with interactive Code Cards
+    function appendFormattedAIMessage(rawText) {
+      const container = document.createElement('div');
+      container.className = 'msg ai';
+
+      const parts = rawText.split(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g);
+      for (let i = 0; i < parts.length; i += 3) {
+        const plain = parts[i];
+        if (plain && plain.trim()) {
+          const p = document.createElement('div');
+          p.style.whiteSpace = 'pre-wrap';
+          p.style.marginBottom = '6px';
+          p.textContent = plain.trim();
+          container.appendChild(p);
+        }
+
+        if (i + 2 < parts.length) {
+          const lang = (parts[i + 1] || 'code').trim();
+          const code = parts[i + 2].replace(/\n$/, '');
+
+          const card = document.createElement('div');
+          card.className = 'code-card';
+
+          const header = document.createElement('div');
+          header.className = 'code-header';
+          header.innerHTML = `<span>${lang.toUpperCase()}</span>`;
+
+          const actions = document.createElement('div');
+          actions.className = 'code-actions';
+
+          const copyBtn = document.createElement('button');
+          copyBtn.className = 'code-btn';
+          copyBtn.textContent = 'Copy';
+          copyBtn.onclick = () => {
+            navigator.clipboard.writeText(code).then(() => {
+              copyBtn.textContent = 'Copied!';
+              setTimeout(() => copyBtn.textContent = 'Copy', 1500);
+            }).catch(() => {
+              const ta = document.createElement('textarea');
+              ta.value = code;
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand('copy');
+              document.body.removeChild(ta);
+              copyBtn.textContent = 'Copied!';
+              setTimeout(() => copyBtn.textContent = 'Copy', 1500);
+            });
+          };
+
+          const dlBtn = document.createElement('button');
+          dlBtn.className = 'code-btn';
+          dlBtn.textContent = 'Download';
+          dlBtn.onclick = () => downloadCode(code, lang);
+
+          actions.appendChild(copyBtn);
+          actions.appendChild(dlBtn);
+          header.appendChild(actions);
+
+          const pre = document.createElement('pre');
+          pre.textContent = code;
+
+          card.appendChild(header);
+          card.appendChild(pre);
+          container.appendChild(card);
+        }
+      }
+
+      chatBox.appendChild(container);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // Smart Voice Output (skips reading long code aloud)
+    function speak(text) {
+      if (isMuted || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        let spokenText = text.replace(/```[\s\S]*?```/g, ' কোড নিচে লিখে দিয়েছি। ');
+        if (spokenText.length > 260) {
+          spokenText = spokenText.slice(0, 260) + '...';
+        }
+        const utterance = new SpeechSynthesisUtterance(spokenText);
+        utterance.lang = /[\u0980-\u09FF]/.test(spokenText) ? 'bn-BD' : 'en-US';
+        utterance.rate = 1.03;
+        utterance.pitch = 1.06;
+
+        utterance.onstart = () => { orb.classList.add('speaking'); statusEl.textContent = 'ARCHER কথা বলছে...'; };
+        utterance.onend = () => { orb.classList.remove('speaking'); statusEl.textContent = 'ARCHER Ready'; };
+        utterance.onerror = () => { orb.classList.remove('speaking'); statusEl.textContent = 'ARCHER Ready'; };
+        window.speechSynthesis.speak(utterance);
+      } catch (e) {
+        orb.classList.remove('speaking');
       }
     }
 
-    let currentMarket = '1min';
-    function switchMarket(market) {
-      currentMarket = market;
-      document.getElementById('btn1Min').classList.toggle('active', market === '1min');
-      document.getElementById('btn30Sec').classList.toggle('active', market === '30sec');
-    }
-
-    function togglePanel() {
-      const panel = document.getElementById('panel');
-      panel.classList.toggle('hidden');
-      document.getElementById('toggleText').innerText = panel.classList.contains('hidden') ? "OPEN" : "DX";
-    }
-
-    // Panel Dragging
-    const panelElem = document.getElementById('panel');
-    const panelHeader = document.getElementById('panelHeader');
-    let isDragging = false, startX, startY;
-
-    panelHeader.addEventListener('pointerdown', (e) => {
-      isDragging = true;
-      startX = e.clientX - panelElem.offsetLeft;
-      startY = e.clientY - panelElem.offsetTop;
-      panelHeader.setPointerCapture(e.pointerId);
-    });
-
-    panelHeader.addEventListener('pointermove', (e) => {
-      if (!isDragging) return;
-      panelElem.style.left = (e.clientX - startX) + 'px';
-      panelElem.style.top = (e.clientY - startY) + 'px';
-      panelElem.style.right = 'auto';
-      panelElem.style.bottom = 'auto';
-    });
-
-    panelHeader.addEventListener('pointerup', (e) => {
-      isDragging = false;
-      panelHeader.releasePointerCapture(e.pointerId);
-    });
-
-    // Preset Database
-    const gameDatabase = {
-      "10405": { num: "1", color: "GREEN", size: "SMALL" },
-      "10407": { num: "7", color: "GREEN", size: "BIG" },
-      "10606": { num: "7", color: "GREEN", size: "BIG" },
-      "10604": { num: "4", color: "RED", size: "SMALL" },
-      "10487": { num: "9", color: "GREEN", size: "BIG" }
-    };
-
-    const periodInput = document.getElementById('periodInput');
-    periodInput.addEventListener('input', function() {
-      let val = this.value.trim();
-      let lastDigits = val.slice(-5);
-      
-      let resNum = document.getElementById('resNum');
-      let colorSignal = document.getElementById('colorSignal');
-      let bigSmall = document.getElementById('bigSmall');
-
-      let matched = gameDatabase[lastDigits] || gameDatabase[val];
-
-      if(matched) {
-        resNum.innerText = "NUM: " + matched.num;
-        resNum.className = "quantum-badge " + (matched.num % 2 === 0 ? "c-red" : "c-green");
-        
-        colorSignal.innerText = "COLOR: " + matched.color;
-        colorSignal.className = "quantum-badge " + (matched.color === "RED" ? "c-red" : "c-green");
-
-        bigSmall.innerText = "SIZE: " + matched.size;
-        bigSmall.className = "quantum-badge " + (matched.size === "BIG" ? "bg-big" : "bg-small");
-      } else {
-        resNum.innerText = "NUM: -";
-        resNum.className = "quantum-badge";
-        colorSignal.innerText = "COLOR: -";
-        colorSignal.className = "quantum-badge";
-        bigSmall.innerText = "SIZE: -";
-        bigSmall.className = "quantum-badge";
+    // Voice Input
+    function startListening() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        appendPlainMessage('এই ব্রাউজার বা প্রিভিউতে ভয়েস ইনপুট সাপোর্ট করছে না। Chrome ব্রাউজার ব্যবহার করুন।', 'error');
+        return;
       }
-    });
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'bn-BD';
+      recognition.interimResults = false;
 
-    // Timer Sync
-    function updateTimer() {
-      let now = new Date();
-      let sec = now.getSeconds();
-      let limit = currentMarket === '1min' ? 60 : 30;
-      let rem = limit - (sec % limit);
-      document.getElementById('timer').innerText = "00:" + String(rem).padStart(2, '0');
+      recognition.onstart = () => {
+        orb.classList.add('listening');
+        statusEl.textContent = 'শুনছি... কথা বলুন';
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        userInput.value = transcript;
+        handleSend();
+      };
+
+      recognition.onerror = (event) => {
+        orb.classList.remove('listening');
+        statusEl.textContent = 'ভয়েস ইনপুট সমস্যা';
+        appendPlainMessage(`মাইক্রোফোন এরর: ${event.error || 'আবার চেষ্টা করুন'}`, 'error');
+      };
+
+      recognition.onend = () => orb.classList.remove('listening');
+
+      try { recognition.start(); }
+      catch (e) {
+        orb.classList.remove('listening');
+        appendPlainMessage('মাইক্রোফোন শুরু করা যায়নি। পারমিশন চেক করুন।', 'error');
+      }
     }
-    setInterval(updateTimer, 1000);
-    updateTimer();
+
+    // Built-in Quick Actions
+    function checkLocalActions(text) {
+      const lower = text.toLowerCase();
+      if (lower.includes('youtube') || lower.includes('ইউটিউব')) {
+        const query = text.replace(/youtube|ইউটিউব|ওপেন|খোলো|চালাও|প্লে/gi, '').trim();
+        const url = query ? `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}` : 'https://www.youtube.com';
+        window.open(url, '_blank');
+        return query ? `ইউটিউবে "${query}" সার্চ করছি।` : 'ইউটিউব ওপেন করছি।';
+      }
+      if (lower.includes('facebook') || lower.includes('ফেসবুক')) {
+        window.open('https://www.facebook.com', '_blank');
+        return 'ফেসবুক ওপেন করছি।';
+      }
+      if (lower.includes('টাস্ক সেভ') || lower.includes('মনে রাখো')) {
+        const taskText = text.replace(/টাস্ক সেভ|মনে রাখো|করো/gi, '').trim();
+        if (taskText) {
+          addTask(taskText);
+          return `ঠিক আছে, আমি মনে রাখলাম: "${taskText}"`;
+        }
+      }
+      return null;
+    }
+
+    async function handleSend() {
+      const text = userInput.value.trim();
+      if (!text) return;
+      userInput.value = '';
+      appendPlainMessage(text, 'user');
+
+      const actionReply = checkLocalActions(text);
+      if (actionReply) {
+        appendPlainMessage(actionReply, 'ai');
+        speak(actionReply);
+        return;
+      }
+
+      const apiKey = (document.getElementById('apiKey').value || safeGetItem('archer_api_key') || '').trim();
+      if (!apiKey) {
+        statusEl.textContent = 'API Key Missing';
+        appendPlainMessage('প্রথমে উপরে "Soul & API" বাটনে ক্লিক করে তোমার Gemini API Key বসিয়ে Save Settings দাও!', 'error');
+        return;
+      }
+
+      statusEl.textContent = 'কোড ও উত্তর তৈরি করছি...';
+      subStatusEl.textContent = 'অপেক্ষা করুন...';
+
+      const soul = document.getElementById('soulPrompt').value.trim();
+      const codingSystemRule = `\nCoding Rules: Always provide complete, clean, runnable code inside triple backticks with language tag (e.g. \`\`\`html, \`\`\`python, \`\`\`javascript, \`\`\`bash). Explain briefly in Bengali.`;
+      const memoryContext = tasks.length ? `\nUser saved notes: ${tasks.join(', ')}` : '';
+
+      const nextHistory = [...chatHistory, { role: 'user', parts: [{ text }] }].slice(-10);
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: (soul || 'তুমি ARCHER, একজন কোডিং ও পার্সোনাল AI অ্যাসিস্ট্যান্ট।') + codingSystemRule + memoryContext }] },
+              contents: nextHistory
+            })
+          }
+        );
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          const apiErr = data?.error?.message || `HTTP Status ${res.status}`;
+          statusEl.textContent = 'API Error';
+          subStatusEl.textContent = 'API Key বা নেটওয়ার্ক চেক করুন';
+          appendPlainMessage(`API সমস্যা: ${apiErr}`, 'error');
+          return;
+        }
+
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!reply) {
+          statusEl.textContent = 'Empty Response';
+          appendPlainMessage('মডেল থেকে কোনো উত্তর আসেনি। আবার চেষ্টা করো।', 'error');
+          return;
+        }
+
+        chatHistory = [...nextHistory, { role: 'model', parts: [{ text: reply }] }].slice(-10);
+        statusEl.textContent = 'ARCHER Ready';
+        subStatusEl.textContent = 'কোড কপি বা ডাউনলোড করতে পারো';
+        appendFormattedAIMessage(reply);
+        speak(reply);
+      } catch (err) {
+        statusEl.textContent = 'Connection Error';
+        subStatusEl.textContent = 'Chrome ব্রাউজারে ওপেন করে চেষ্টা করুন';
+        appendPlainMessage(`কানেকশন সমস্যা: ${err && err.message ? err.message : 'নেটওয়ার্ক বা প্রিভিউ ব্লক হয়েছে'}`, 'error');
+      }
+    }
   </script>
 </body>
-  </html>
+   </html>
